@@ -56,3 +56,28 @@ jobs:
           IMAGE="ghcr.io/${GITHUB_REPOSITORY}:${GITHUB_SHA}"
           docker build -t "$IMAGE" .
           docker push "$IMAGE"
+
+  deploy:
+    name: Deploy to Ubuntu VM
+    needs: publish
+    runs-on: [self-hosted, linux, x64]
+
+    steps:
+      - name: Deploy via SSH
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_SSH_PRIVATE_KEY: ${{ secrets.VM_SSH_PRIVATE_KEY }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$VM_SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh -i ~/.ssh/deploy_key \
+            -o StrictHostKeyChecking=accept-new \
+            ubuntu-cicd@"$VM_HOST" \
+            "bash /opt/api/deploy.sh '$IMAGE_TAG'"
+
+          rm -f ~/.ssh/deploy_key         
