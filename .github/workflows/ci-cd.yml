@@ -53,7 +53,9 @@ jobs:
       - name: Build and push Docker image
         working-directory: api_session_10/Lab_1
         run: |
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY}:${GITHUB_SHA}"
+          IMAGE_REPO="ghcr.io/${GITHUB_REPOSITORY,,}"
+          IMAGE="${IMAGE_REPO}:${GITHUB_SHA}"
+          echo "Building image: $IMAGE"
           docker build -t "$IMAGE" .
           docker push "$IMAGE"
 
