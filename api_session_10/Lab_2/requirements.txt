@@ -1,0 +1,6 @@
+Flask
+PyJWT
+Flask-Talisman
+Flask-Limiter
+redis
+gunicorn
